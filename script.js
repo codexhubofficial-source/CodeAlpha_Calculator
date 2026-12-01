@@ -1,131 +1,140 @@
 
-const display = document.getElementById("display");
-const buttons = document.querySelectorAll("button");
+const currentOperand = document.getElementById("current-operand");
+const previousOperand = document.getElementById("previous-operand");
 
-let currentInput = "0";
-let previousInput = "";
+let currentValue = "0";
+let previousValue = "";
 let operator = null;
-let shouldResetDisplay = false;
+let shouldReset = false;
 
 function updateDisplay() {
-    display.value = currentInput;
+    currentOperand.textContent = currentValue;
+    previousOperand.textContent = previousValue;
 }
 
-function clearCalculator() {
-    currentInput = "0";
-    previousInput = "";
-    operator = null;
-    shouldResetDisplay = false;
-    updateDisplay();
-}
-
-function deleteNumber() {
-    if (shouldResetDisplay) {
-        currentInput = "0";
-        shouldResetDisplay = false;
+function addNumber(number) {
+    if (shouldReset) {
+        currentValue = number;
+        shouldReset = false;
     } else {
-        currentInput = currentInput.length > 1
-            ? currentInput.slice(0, -1)
-            : "0";
+        if (currentValue === "0") {
+            currentValue = number;
+        } else if (currentValue.length < 14) {
+            currentValue += number;
+        }
     }
-    updateDisplay();
-}
-
-function appendNumber(value) {
-    if (shouldResetDisplay) {
-        currentInput = value === "." ? "0." : value;
-        shouldResetDisplay = false;
-    } else if (value === "." && currentInput.includes(".")) {
-        return;
-    } else if (currentInput === "0" && value !== ".") {
-        currentInput = value;
-    } else {
-        currentInput += value;
-    }
-
     updateDisplay();
 }
 
 function chooseOperator(selectedOperator) {
-    if (operator !== null && !shouldResetDisplay) {
+    if (operator !== null && !shouldReset) {
         calculate();
     }
 
-    previousInput = currentInput;
+    previousValue = currentValue;
     operator = selectedOperator;
-    shouldResetDisplay = true;
+    shouldReset = true;
+    updateDisplay();
 }
 
 function calculate() {
-    if (operator === null || previousInput === "") return;
+    if (operator === null || shouldReset) return;
 
-    const firstNumber = parseFloat(previousInput);
-    const secondNumber = parseFloat(currentInput);
+    const first = parseFloat(previousValue);
+    const second = parseFloat(currentValue);
     let result;
 
     switch (operator) {
         case "+":
-            result = firstNumber + secondNumber;
+            result = first + second;
             break;
         case "-":
-            result = firstNumber - secondNumber;
+            result = first - second;
             break;
         case "*":
-            result = firstNumber * secondNumber;
+            result = first * second;
             break;
         case "/":
-            if (secondNumber === 0) {
-                currentInput = "Cannot divide by zero";
-                previousInput = "";
+            if (second === 0) {
+                currentValue = "Cannot divide by zero";
+                previousValue = "";
                 operator = null;
-                shouldResetDisplay = true;
+                shouldReset = true;
                 updateDisplay();
                 return;
             }
-            result = firstNumber / secondNumber;
+            result = first / second;
             break;
-        case "%":
-            result = firstNumber % secondNumber;
-            break;
+        default:
+            return;
     }
 
-    currentInput = String(Number(result.toPrecision(12)));
-    previousInput = "";
+    currentValue = String(Number(result.toPrecision(10)));
+    previousValue = "";
     operator = null;
-    shouldResetDisplay = true;
+    shouldReset = true;
+    updateDisplay();
+}
+
+function clearCalculator() {
+    currentValue = "0";
+    previousValue = "";
+    operator = null;
+    shouldReset = false;
+    updateDisplay();
+}
+
+function deleteNumber() {
+    if (shouldReset) return;
+
+    currentValue = currentValue.slice(0, -1) || "0";
+    updateDisplay();
+}
+
+function addDecimal() {
+    if (shouldReset) {
+        currentValue = "0.";
+        shouldReset = false;
+    } else if (!currentValue.includes(".")) {
+        currentValue += ".";
+    }
     updateDisplay();
 }
 
 function toggleSign() {
-    if (currentInput === "0" || currentInput === "Cannot divide by zero") return;
-
-    currentInput = currentInput.startsWith("-")
-        ? currentInput.slice(1)
-        : "-" + currentInput;
-
+    if (currentValue !== "0" && currentValue !== "Cannot divide by zero") {
+        currentValue = String(parseFloat(currentValue) * -1);
+    }
     updateDisplay();
 }
 
-buttons.forEach(button => {
+function percentage() {
+    currentValue = String(parseFloat(currentValue) / 100);
+    updateDisplay();
+}
+
+document.querySelectorAll("[data-number]").forEach(button => {
     button.addEventListener("click", () => {
-        const value = button.dataset.value;
+        addNumber(button.dataset.number);
+    });
+});
+
+document.querySelectorAll("[data-operator]").forEach(button => {
+    button.addEventListener("click", () => {
+        chooseOperator(button.dataset.operator);
+    });
+});
+
+document.querySelectorAll("[data-action]").forEach(button => {
+    button.addEventListener("click", () => {
         const action = button.dataset.action;
 
-        if (action === "clear") {
-            clearCalculator();
-        } else if (action === "delete") {
-            deleteNumber();
-        } else if (action === "calculate") {
-            calculate();
-        } else if (action === "sign") {
-            toggleSign();
-        } else if (value !== undefined) {
-            if (["+", "-", "*", "/", "%"].includes(value)) {
-                chooseOperator(value);
-            } else {
-                appendNumber(value);
-            }
-        }
+        if (action === "clear") clearCalculator();
+        if (action === "delete") deleteNumber();
+        if (action === "decimal") addDecimal();
+        if (action === "sign") toggleSign();
+        if (action === "percent") percentage();
+        if (action === "calculate") calculate();
     });
 });
 
