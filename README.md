@@ -1,17 +1,21 @@
 
-# CodeAlpha Calculator
+# Calculator — CodeAlpha Project
 
-A simple and responsive calculator built using HTML, CSS, and JavaScript.
+A clean, responsive calculator built using HTML, CSS and JavaScript with a minimal and professional user interface.
+
+## About the Project
+
+This calculator is developed as part of the CodeAlpha Frontend Development Internship. It provides a simple and user-friendly interface for performing everyday mathematical calculations.
 
 ## Features
 
 - Addition, subtraction, multiplication and division
-- Modulus operation
-- Clear (AC) and delete (DEL) buttons
-- Positive and negative number support
-- Decimal calculations
-- Responsive design
-- Interactive user interface
+- Percentage calculation
+- Decimal number support
+- Positive and negative number toggle
+- Clear All (AC) and Delete (DEL) functions
+- Division-by-zero handling
+- Responsive user interface
 
 ## Technologies Used
 
@@ -21,20 +25,26 @@ A simple and responsive calculator built using HTML, CSS, and JavaScript.
 
 ## Project Structure
 
+```text
 CodeAlpha_Calculator/
 │
 ├── index.html
 ├── style.css
 ├── script.js
 └── README.md
+```
 
 ## How to Run
 
-1. Download or clone this repository.
-2. Open the project folder in Visual Studio Code.
-3. Open `index.html` in your browser.
-4. You can also use the Live Server extension.
+1. Clone or download this repository.
+2. Open the project folder in VS Code.
+3. Open `index.html` using Live Server.
+4. Start performing calculations.
 
-## Author
+## GitHub Repository
 
-Created as part of the CodeAlpha Frontend Development Internship.
+https://github.com/codexhubofficial-source/CodeAlpha_Calculator
+
+## Internship
+
+Developed as part of the CodeAlpha Frontend Development Internship.
